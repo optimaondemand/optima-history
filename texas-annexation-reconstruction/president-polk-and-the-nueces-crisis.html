@@ -969,6 +969,15 @@ body.reading-open .asktab .at-n{display:none}
 .mh-art{background-position:center 55%}
 @media (max-width:720px){.ml-stage{overflow:hidden}.ml-stage svg{width:100%;max-width:100%}}
 
+/* SKIN: tall-frame mode. A lesson embedded in a tall iframe (Canvas) has a viewport as tall as the whole page, so the
+   fixed overlays (book, picture zoom, drawers, dimming layer, Ask and Vocab tabs) would span the entire frame and float far
+   from the reader. In tall-frame mode they sit in a 900 px window near the reader's last click instead (--fy, set by script). */
+html.tallframe{overflow-x:hidden}
+html.tallframe .reader,html.tallframe .zoomv,html.tallframe .scrim{position:absolute;inset:auto;left:0;right:0;top:var(--fy,0px);height:900px}
+html.tallframe .drawer{position:absolute;top:var(--fy,0px);height:900px}
+html.tallframe .asktab{position:absolute;top:calc(var(--fy,0px) + 300px)}
+html.tallframe .oscoin{position:absolute;top:calc(var(--fy,0px) + 468px)}
+html.tallframe body.reading-open .asktab{position:absolute;top:calc(var(--fy,0px) + 700px);bottom:auto}
 </style>
 </head>
 <body class="">
@@ -2195,6 +2204,55 @@ drawQuiz();
 $$('[data-mini]').forEach(miniLesson);
 go(store.get('step') || 0, false);
 bootReader();
+
+/* tall-frame mode (course layer; see the tall-frame CSS): in a tall iframe, treat the frame as a 900 px window for the reader
+   (so single-page books are not frame-tall) and anchor the overlays near the last click */
+(function () {
+  const de = document.documentElement;
+  const realH = () => de.clientHeight;
+  const embedded = () => { try { return window.self !== window.top; } catch (e) { return true; } };
+  const tall = () => embedded() && realH() > 1100;
+  const apply = () => de.classList.toggle('tallframe', tall());
+  const desc = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+  Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => tall() ? 900 : (desc && desc.get ? desc.get.call(window) : realH()) });
+  const setFy = py => { const max = Math.max(0, realH() - 900); de.style.setProperty('--fy', Math.max(0, Math.min(max, py - 160)) + 'px'); };
+  apply(); setFy(0);
+  addEventListener('resize', apply);
+  document.addEventListener('pointerdown', e => { if (tall() && !e.target.closest('.oscoin, .asktab') && !document.querySelector('#reader.open, .zoomv.open, .drawer.open')) setFy(e.pageY); }, true);
+})();
+
+/* auto-height (course layer): inside an iframe, tell the host page how tall the lesson is, so the frame can end just below
+   the footer on every step. It never reports less than the bottom of an open overlay (book, zoom, drawer), so those are not
+   clipped. Canvas listens for lti.frameResize. A host that ignores it keeps its fixed height. */
+(function () {
+  if (window.self === window.top) return;
+  const foot = document.querySelector('footer');
+  let last = 0, raf = 0;
+  const send = () => {
+    raf = 0;
+    let h = (foot ? foot.getBoundingClientRect().bottom + window.scrollY : document.body.scrollHeight) + 4;
+    document.querySelectorAll('#reader.open, .zoomv.open, .drawer.open').forEach(e => { h = Math.max(h, e.getBoundingClientRect().bottom + window.scrollY); });
+    h = Math.ceil(h);
+    if (Math.abs(h - last) < 3) return;
+    last = h;
+    try { window.parent.postMessage({ subject: 'lti.frameResize', height: h }, '*'); } catch (e) {}
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(send); };
+  if (window.ResizeObserver) new ResizeObserver(queue).observe(document.body);
+  if (window.MutationObserver) document.querySelectorAll('#reader, .zoomv, .drawer').forEach(e => new MutationObserver(queue).observe(e, { attributes: true, attributeFilter: ['class'] }));
+  addEventListener('load', queue); addEventListener('resize', queue);
+  queue();
+})();
+
+/* tall-frame reveal (course layer): in a tall iframe, scroll the host page so the opened book window is on screen. */
+(function () {
+  const r = document.querySelector('#reader');
+  if (!r || window.self === window.top || !window.MutationObserver) return;
+  new MutationObserver(() => {
+    if (r.classList.contains('open') && document.documentElement.classList.contains('tallframe'))
+      setTimeout(() => { try { r.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 60);
+  }).observe(r, { attributes: true, attributeFilter: ['class'] });
+})();
 </script>
 </body>
 </html>

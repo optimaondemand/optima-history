@@ -2341,6 +2341,16 @@ bootReader();
   addEventListener('load', queue); addEventListener('resize', queue);
   queue();
 })();
+
+/* tall-frame reveal (course layer): in a tall iframe, scroll the host page so the opened book window is on screen. */
+(function () {
+  const r = document.querySelector('#reader');
+  if (!r || window.self === window.top || !window.MutationObserver) return;
+  new MutationObserver(() => {
+    if (r.classList.contains('open') && document.documentElement.classList.contains('tallframe'))
+      setTimeout(() => { try { r.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 60);
+  }).observe(r, { attributes: true, attributeFilter: ['class'] });
+})();
 </script>
 </body>
 </html>
