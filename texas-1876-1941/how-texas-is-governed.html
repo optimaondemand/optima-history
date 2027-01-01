@@ -1147,6 +1147,11 @@ html.tallframe body.reading-open .asktab{position:absolute;top:calc(var(--fy,0px
 </section>
 
 <section class="bookhold" hidden>
+<figure class="pfig" data-book="fig:c4_1"><img width="1280" height="623" src="img/va-w22l2-c4-photo.jpg" alt="The Texas Capitol in Austin, photographed in 2006."><figcaption>The Texas Capitol in Austin, photographed in 2006. <span class="cr">Image: Daniel Mayer, CC BY-SA 3.0, via Wikimedia Commons.</span></figcaption></figure>
+<figure class="pfig" data-book="fig:c3_1"><img width="375" height="566" src="img/va-w22l2-c3-photo.jpg" alt="An oil well at Ranger, Texas, about 1919. Taxes on oil help pay for state government. SMU Central University Libraries."><figcaption>An oil well at Ranger, Texas, about 1919. Taxes on oil help pay for state government. SMU Central University Libraries. <span class="cr">SMU Central University Libraries. No restrictions, via Wikimedia Commons.</span></figcaption></figure>
+<figure class="pfig" data-book="fig:c2_1"><img width="1010" height="964" src="img/va-w22l2-map1.png" alt="Map: The 254 counties of Texas."><figcaption>Map: The 254 counties of Texas. <span class="cr">Public domain, via Wikimedia Commons.</span></figcaption></figure>
+<figure class="pfig" data-book="fig:c2_1"><img width="1036" height="904" src="img/va-w22l2-c2-photo.jpg" alt="The 1910 Harris County Courthouse in Houston, after it was restored. Photographed in 2013."><figcaption>The 1910 Harris County Courthouse in Houston, after it was restored. Photographed in 2013. <span class="cr">Image: i_am_jim, CC BY-SA 3.0, via Wikimedia Commons.</span></figcaption></figure>
+<figure class="pfig" data-book="fig:c1_1"><img width="1280" height="960" src="img/va-w22l2-c1-photo.jpg" alt="The chamber of the Texas House of Representatives in the Capitol in Austin, photographed in 2009"><figcaption>The chamber of the Texas House of Representatives in the Capitol in Austin, photographed in 2009. Look for the 150 members&#x27; desks. <span class="cr">Image: Tim Wilson from Blaine, MN, USA, CC BY 2.0, via Wikimedia Commons.</span></figcaption></figure>
 <div class="magnote" data-book="fig:c1_2"><img src="img/rust.jpg" alt=""><div><b>Mr. Rust</b><p>Find how long the legislature meets in a regular session, and what the governor can call for a particular problem.</p></div></div>
 <div class="magnote" data-book="fig:c2_2"><img src="img/rust.jpg" alt=""><div><b>Mr. Rust</b><p>Find who sits on a commissioners court, and what the page says about its name.</p></div></div>
 <div class="magnote" data-book="fig:c3_2"><img src="img/rust.jpg" alt=""><div><b>Mr. Rust</b><p>Find which tax the state does not collect, and which one it adopted in 1961.</p></div></div>
@@ -2366,6 +2371,39 @@ bootReader();
     if (r.classList.contains('open') && document.documentElement.classList.contains('tallframe'))
       setTimeout(() => { try { r.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 60);
   }).observe(r, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<!-- visual-aids layer -->
+<style>
+.pfig .cr,.pfig figcaption .cr{display:block;font-size:10.5px;opacity:.7;line-height:1.3}
+.pfig img{max-width:100%;width:auto;height:auto;max-height:calc(var(--H,700px) * .5);object-fit:contain;display:block;margin:0 auto}
+.va-card{break-inside:avoid;border:2px solid var(--navy);border-radius:8px;background:#fff;padding:8px 10px;margin:10px 0;text-align:left}
+.va-card b{display:block;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--terra);margin-bottom:6px}
+.va-card button,.pop .va-more{font:600 13px/1.25 system-ui,sans-serif;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:14px;padding:4px 10px;margin:0 4px 4px 0;cursor:pointer}
+#vaBox{position:fixed;inset:0;z-index:10000;background:rgba(10,10,20,.6);display:none;align-items:center;justify-content:center;padding:14px}
+#vaBox.on{display:flex}
+#vaBox .in{background:#fbf6ea;color:#222;border-radius:10px;border:3px solid var(--navy);max-width:640px;width:100%;max-height:88%;overflow:auto;padding:14px 18px;font:16px/1.55 Georgia,serif;text-align:left}
+#vaBox h4{margin:2px 0 4px;font-size:21px}
+#vaBox .tg{font:800 11px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--terra)}
+#vaBox img{float:right;height:auto;width:auto;max-width:38%;max-height:260px;margin:4px 0 8px 12px;border-radius:6px}
+#vaBox .cr{display:block;clear:both;font-size:10.5px;opacity:.7}
+#vaBox table{border-collapse:collapse;width:100%;font-size:14px}#vaBox td{border:1px solid #bbb;padding:4px 6px;vertical-align:top}
+#vaBox .x{float:right;font:700 14px system-ui,sans-serif;border:0;background:var(--navy);color:#fff;border-radius:6px;padding:5px 11px;cursor:pointer;margin:0 0 6px 8px}
+</style>
+<div id="vaData" hidden></div>
+<div id="vaBox" role="dialog" aria-modal="true" aria-label="Look closer"><div class="in"><button type="button" class="x">Close</button><div class="bd"></div></div></div>
+<script>/* visual-aids layer: callout boxes */
+(function(){
+  var box=document.getElementById('vaBox'),body=box.querySelector('.bd'),last=null;
+  function open(k,from){var s=document.querySelector('#vaData [data-k="'+k+'"]');if(!s)return;last=from||null;body.innerHTML=s.innerHTML;box.classList.add('on');var p=document.getElementById('pop');if(p)p.style.display='none';box.querySelector('.x').focus();}
+  function close(){box.classList.remove('on');if(last&&last.focus)last.focus();}
+  document.addEventListener('click',function(e){
+    var o=e.target.closest('[data-va-open]');if(o){e.preventDefault();open(o.getAttribute('data-va-open'),o);return;}
+    if(e.target.closest('#vaBox .x')||e.target===box){close();return;}
+    var t=e.target.closest('.term[data-va]');
+    if(t){var p=document.getElementById('pop');if(p&&!p.querySelector('.va-more')){var b=document.createElement('button');b.className='va-more';b.textContent='Read more';b.setAttribute('data-va-open',t.getAttribute('data-va'));p.appendChild(b);}}
+  });
+  window.addEventListener('keydown',function(e){if(!box.classList.contains('on'))return;e.stopPropagation();if(e.key==='Escape')close();},true);
 })();
 </script>
 </body>
